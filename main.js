@@ -59,6 +59,9 @@ class Chat extends ItemView {
     const root = this.contentEl || this.containerEl.children[1];
     root.empty();
     root.addClass('fh-chat');
+    // Older layouts can restore the chat in a standalone split. Keep the
+    // workspace intact; the stylesheet only hides siblings while chat is shown.
+    root.classList.add('fh-full-height');
     const bar = root.createDiv('fh-row');
     this.sessions = bar.createEl('select', { attr: { 'aria-label': 'FreeHand conversations' } });
     this.sessions.onchange = () => this.select(this.sessions.value);
@@ -66,6 +69,11 @@ class Chat extends ItemView {
     this.fresh.onclick = () => this.select('');
     this.save = bar.createEl('button', { text: 'Save note' });
     this.save.onclick = () => this.exportNote().catch(e => new Notice(e.message));
+    const panes = bar.createEl('button', { cls: 'fh-panes', text: 'Show panes' });
+    panes.onclick = () => {
+      const full = root.classList.toggle('fh-full-height');
+      panes.textContent = full ? 'Show panes' : 'Full height';
+    };
     this.feed = root.createDiv('fh-feed');
     this.status = root.createDiv('fh-status');
     this.input = root.createEl('textarea', { attr: { rows: '4', placeholder: 'Ask GPT…  ⌘/Ctrl + Enter to send' } });
@@ -226,11 +234,17 @@ module.exports = class FreeHandBridge extends Plugin {
     const ws = this.app.workspace;
     let leaf = ws.getLeavesOfType(VIEW)[0];
     if (!leaf) {
-      leaf = ws.getRightLeaf(true);
+      // A new tab, not another vertical subdivision of the right sidebar.
+      leaf = ws.getRightLeaf(false);
+      if (!leaf) throw new Error('Right sidebar unavailable.');
       await leaf.setViewState({ type: VIEW, active: true });
     }
     await ws.revealLeaf(leaf);
-    return leaf.view;
+    const view = leaf.view;
+    view.contentEl?.classList.add('fh-full-height');
+    const panes = view.contentEl?.querySelector('.fh-panes');
+    if (panes) panes.textContent = 'Show panes';
+    return view;
   }
   onunload() { this.app.workspace.detachLeavesOfType(VIEW); }
 };

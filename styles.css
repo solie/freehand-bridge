@@ -10,3 +10,15 @@
 .fh-chat .fh-status, .fh-chat .fh-hint { color:var(--text-muted); font-size:var(--font-ui-smaller); max-height:6em; overflow:auto; overflow-wrap:anywhere; }
 .fh-chat textarea { width:100%; resize:vertical; min-height:72px; }
 .fh-chat .mod-cta { margin-left:auto; }
+
+/* Preserve saved split sizes and sibling views. Only focus a visible chat
+   inside the right dock, never an editor or a background tab. */
+.fh-chat .fh-panes { display:none; }
+.workspace-split.mod-right-split:has(> .workspace-tabs ~ .workspace-tabs) .fh-chat .fh-panes { display:inline-flex; }
+.workspace-split.mod-right-split:has(.workspace-leaf:not(.mod-hidden, [hidden], [style*="display: none"], [style*="display:none"]) .fh-full-height) > .workspace-tabs:not(:has(.fh-full-height)) {
+  display:none !important;
+}
+.workspace-split.mod-right-split > .workspace-tabs:has(.workspace-leaf:not(.mod-hidden, [hidden], [style*="display: none"], [style*="display:none"]) .fh-full-height) {
+  flex:1 1 100% !important;
+  height:100% !important;
+}
