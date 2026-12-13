@@ -2,6 +2,18 @@ const { Plugin, ItemView, PluginSettingTab, Setting, MarkdownRenderer, Notice } 
 const { spawn } = require('child_process');
 const VIEW = 'freehand-bridge-chat';
 
+const DEFAULT_EXPORT_FOLDER = 'FreeHand Chats';
+
+function exportFolder(value) {
+  const folder = (value || '').trim().replace(/\\/g, '/');
+  if (!folder) return DEFAULT_EXPORT_FOLDER;
+  const parts = folder.replace(/\/+$/, '').split('/');
+  if (parts.some(part => !part.trim() || part.trim().startsWith('.') || /[:*?"<>|]/.test(part))) {
+    throw new Error('Use a vault-relative folder such as Chats/FreeHand, without hidden folders or ..');
+  }
+  return parts.map(part => part.trim()).join('/');
+}
+
 // FreeHand 0.1.2, headless event schema 1. Never pass prompt text to a shell or argv.
 function run(config, cwd, id, prompt, update) {
   const args = ['-p', '-', '--json'];
@@ -163,8 +175,15 @@ class Chat extends ItemView {
   async exportNote() {
     const vault = this.app.vault;
     const chat = this.chat;
-    if (!vault.getAbstractFileByPath('FreeHand Chats')) await vault.createFolder('FreeHand Chats');
-    const path = `FreeHand Chats/FreeHand-${Date.now()}.md`;
+    const folder = exportFolder(this.bridge.data.exportFolder);
+    let current = '';
+    for (const part of folder.split('/')) {
+      current = current ? `${current}/${part}` : part;
+      const existing = vault.getAbstractFileByPath(current);
+      if (!existing) await vault.createFolder(current);
+      else if ('extension' in existing) throw new Error(`${current} is a file, not a folder.`);
+    }
+    const path = `${folder}/FreeHand-${Date.now()}.md`;
     const text = chat.messages.map(m => `## ${m.role}\n\n${m.text}`).join('\n\n');
     const file = await vault.create(path, `# FreeHand · ${chat.title}\n\n${text}\n`);
     await this.app.workspace.getLeaf(true).openFile(file);
@@ -177,7 +196,8 @@ class Settings extends PluginSettingTab {
     const { data } = this.plugin;
     for (const [key, name, hint] of [
       ['binary', 'FreeHand executable', 'Absolute path to freehand. Run freehand login in Terminal to sign in.'],
-      ['model', 'GPT model', 'Leave blank for the FreeHand default. Use freehand models to list available IDs.']
+      ['model', 'GPT model', 'Leave blank for the FreeHand default. Use freehand models to list available IDs.'],
+      ['exportFolder', 'Chat export folder', `Vault-relative path for Save note, e.g. Chats/FreeHand. Leave blank for ${DEFAULT_EXPORT_FOLDER}.`]
     ]) {
       new Setting(this.containerEl).setName(name).setDesc(hint).addText(field => field
         .setValue(data[key] || '').onChange(value => {
@@ -185,7 +205,7 @@ class Settings extends PluginSettingTab {
           return this.plugin.saveData(data);
         }));
     }
-    this.containerEl.createEl('p', { text: 'Completed conversations are stored in plugin data.json and FreeHand keeps its own session files. Save note creates a separate snapshot in FreeHand Chats.' });
+    this.containerEl.createEl('p', { text: 'Completed conversations are stored in plugin data.json and FreeHand keeps its own session files. Save note creates a separate Markdown snapshot. Changing the folder does not move older exports.' });
   }
 }
 

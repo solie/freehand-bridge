@@ -11,7 +11,7 @@ Chat with OpenAI GPT in an Obsidian desktop sidebar through [Microsoft FreeHand]
 
 ## Use
 
-Run **FreeHand Bridge: Open GPT chat**. Send with Ctrl/Cmd+Enter. **Add active note** and **Add selection to GPT draft** put text in the draft for review; neither sends it automatically. Use a selection for notes longer than 30,000 characters. **New** starts a separate conversation. **Save note** creates a snapshot in `FreeHand Chats/`.
+Run **FreeHand Bridge: Open GPT chat**. Send with Ctrl/Cmd+Enter. **Add active note** and **Add selection to GPT draft** put text in the draft for review; neither sends it automatically. Use a selection for notes longer than 30,000 characters. **New** starts a separate conversation. **Save note** creates a Markdown snapshot in `FreeHand Chats/` by default. Set **Settings → FreeHand Bridge → Chat export folder** to a vault-relative path such as `Chats/FreeHand`. Missing folders are created on export. Clear the setting to restore the default. Existing notes are not moved.
 
 ## Privacy
 
