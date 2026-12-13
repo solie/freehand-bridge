@@ -22,3 +22,11 @@
   flex:1 1 100% !important;
   height:100% !important;
 }
+
+.fh-chat .fh-tray:empty { display:none; }
+.fh-chat .fh-tray { flex:0 0 auto; max-height:20%; overflow:auto; }
+.fh-chat .fh-files { font-size:var(--font-ui-small); overflow-wrap:anywhere; }
+.fh-chat .fh-files summary { cursor:pointer; color:var(--text-muted); }
+.fh-chat .fh-file { display:flex; gap:6px; align-items:center; padding:3px 0; }
+.fh-chat .fh-file span { flex:1; min-width:0; }
+.fh-chat .fh-file button { padding:0 8px; }
