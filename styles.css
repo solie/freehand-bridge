@@ -1,0 +1,12 @@
+.fh-chat.view-content, .fh-chat { display:flex; flex-direction:column; height:100%; gap:10px; padding:12px; overflow:hidden; }
+.fh-chat .fh-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.fh-chat select { flex:1 1 100px; min-width:0; }
+.fh-chat .fh-feed { flex:1; min-height:0; overflow:auto; }
+.fh-chat .fh-message { padding:10px; margin-bottom:10px; border-radius:8px; background:var(--background-secondary); overflow-wrap:anywhere; user-select:text; }
+.fh-chat .fh-message strong:first-child { color:var(--text-accent); }
+.fh-chat .fh-plain { white-space:pre-wrap; margin-top:6px; }
+.fh-chat .fh-plain > * { white-space:normal; }
+.fh-chat .fh-plain pre { white-space:pre; overflow:auto; }
+.fh-chat .fh-status, .fh-chat .fh-hint { color:var(--text-muted); font-size:var(--font-ui-smaller); max-height:6em; overflow:auto; overflow-wrap:anywhere; }
+.fh-chat textarea { width:100%; resize:vertical; min-height:72px; }
+.fh-chat .mod-cta { margin-left:auto; }

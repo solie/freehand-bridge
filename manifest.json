@@ -1,0 +1,9 @@
+{
+  "id": "freehand-bridge",
+  "name": "FreeHand Bridge",
+  "version": "0.1.0",
+  "minAppVersion": "1.7.2",
+  "description": "Chat with OpenAI GPT through the local FreeHand CLI and save conversations as Markdown.",
+  "author": "solie",
+  "isDesktopOnly": true
+}
