@@ -15,6 +15,8 @@ Run **FreeHand Bridge: Open GPT chat**. Chat opens as a full-height right sideba
 
 Use **📎 Add active note** for each Markdown note, expand the attachment summary to review paths, and click **×** to remove one. Type your question and send. FreeHand gets paths and instructions to read those files from disk, not pasted copies. Save edits first. Note contents read by FreeHand may be sent to OpenAI. **Add selection to GPT draft** still inserts literal text.
 
+Completed replies and exports use Obsidian math delimiters: `\(...\)` becomes `$...$` and `\[...\]` becomes `$$...$$`. Code examples and original session messages are preserved.
+
 Exports include session properties, unique `context_notes` paths, a **Linked Context** section with wikilinks, and the conversation. Lists longer than four notes start collapsed. The plugin does not remove text pasted in older chats or quoted by GPT.
 
 **New** starts a separate conversation. **Save note** creates a Markdown snapshot in `FreeHand Chats/` by default. Set **Settings → FreeHand Bridge → Chat export folder** to a vault-relative path such as `Chats/FreeHand`. Missing folders are created on export. Clear the setting to restore the default. Existing notes are not moved.

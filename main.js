@@ -27,6 +27,33 @@ function taskWithNotes(prompt, paths) {
   ].join('\n');
 }
 
+// Obsidian uses dollar delimiters; keep the original CLI messages untouched.
+function obsidianMath(markdown) {
+  // Match literal spans and existing math before looking for TeX pairs.
+  const tokens = /(`+)[\s\S]*?\1|(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)\$(?!\s)(?:\\.|[^$\n\\])+?\$(?!\d)|(?<!\\)\\\(([^\n]*?)\\\)|(?<!\\)\\\[([\s\S]*?)\\\]/g;
+  function convert(text) {
+    return text.replace(tokens, (raw, code, inline, display) => {
+      if (inline?.trim()) return `$${inline.trim()}$`;
+      if (display?.trim()) return `$$${display}$$`;
+      return raw;
+    });
+  }
+  // Preserve fenced examples, including unclosed fences and tilde fences.
+  let fence = null, prose = '', output = '';
+  for (const line of markdown.split(/(?<=\n)/)) {
+    const marker = line.match(/^\s*(?:>\s*)*(`{3,}|~{3,})(.*)$/m);
+    if (fence) {
+      output += line;
+      if (marker && marker[1].startsWith(fence) && !marker[2].trim()) fence = null;
+    } else if (marker) {
+      output += convert(prose) + line;
+      prose = '';
+      fence = marker[1];
+    } else prose += line;
+  }
+  return output + convert(prose);
+}
+
 function chatMarkdown(chat) {
   const notes = [...new Set(chat.messages.flatMap(m => m.attachments || []))];
   const properties = {
@@ -47,7 +74,7 @@ function chatMarkdown(chat) {
     lines.push('');
   }
   lines.push('## Transcript', '');
-  for (const m of chat.messages) lines.push(`### ${m.role}`, '', m.text, '');
+  for (const m of chat.messages) lines.push(`### ${m.role}`, '', m.role === 'GPT' ? obsidianMath(m.text) : m.text, '');
   return lines.join('\n');
 }
 
@@ -156,7 +183,7 @@ class Chat extends ItemView {
     for (const m of this.chat.messages) {
       const body = this.bubble(m.role, m.attachments);
       if (m.role === 'GPT') {
-        MarkdownRenderer.render(this.app, m.text, body, '', this)
+        MarkdownRenderer.render(this.app, obsidianMath(m.text), body, '', this)
           .then(() => this.scroll()).catch(() => { body.textContent = m.text; });
       } else body.textContent = m.text;
     }
